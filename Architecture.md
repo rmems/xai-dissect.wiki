@@ -1,0 +1,152 @@
+# Architecture
+
+`xai-dissect` is a CLI-first, parser/analysis-oriented tool. It is organized
+as a pipeline of thin, composable layers. Each layer has one job, consumes
+only the layer below it, and is individually testable against a single shard
+or a full checkpoint directory. A stable export schema is favored over a
+broad in-process Rust API.
+
+## Pipeline
+
+```text
+  raw shard bytes
+        |
+        v
+  [ parser ]        -> pickle-grammar byte scan, no unpickler
+        |
+        v
+  [ schema ]        -> normalized tensor records
+        |
+        v
+  [ inventory ]     -> per-checkpoint tensor table
+        |
+        +--> [ expert analysis ]   -> MoE expert geometry
+        +--> [ routing analysis ]  -> router / gate geometry
+        +--> [ stats ]             -> offline tensor-value profiling
+        +--> [ planning ]          -> Grok-1 quant / pilot / route-preservation
+        |
+        +--> [ reports ]           -> human-readable Markdown
+        +--> [ exports ]           -> full JSON + findings summaries
+        |
+        v
+  [ manifests ]          -> focused machine-readable inventories
+```
+
+### parser
+
+Memory-maps each shard, validates the `\x80\x04` PROTO 4 magic, and walks the
+pickle byte grammar to locate every `numpy.ndarray` reduce site. Emits raw
+`parser::RawTensor` records: role, dtype, shape, payload offset, and payload
+length, with `QuantizedWeight8bit` pairing preserved in the role assignment.
+Never decodes tensor bodies. Never depends on a Python interpreter.
+
+### schema
+
+Normalizes parser output into stable serializable types such as
+`TensorInfo`, `ModelInventory`, `ExpertAtlas`, `RoutingReport`,
+`StatsProfileReport`, and `SaaqReadinessReport`. Recorded fields include
+`shard_path`, `shard_index`, `role` (`tensor` | `quant.weight` |
+`quant.scales`), `dtype` (`f32` | `int8`, extensible), `shape`
+(`Vec<u64>`), `offset`, `nbytes`, and optional `group_id` linking paired
+quant weight + scales. This is the canonical on-disk / on-wire record format
+for every other layer and every export.
+
+### inventory
+
+Aggregates parser records across a checkpoint directory into a single
+queryable table: dedups and deterministically orders shards, verifies
+`nbytes == dtype_size * prod(shape)`, builds indices by shard / role / shape
+family, and detects missing/extra shards vs. an expected count. The
+inventory is the single source of truth consumed by every downstream
+analyzer.
+
+### expert analysis
+
+Identifies Mixture-of-Experts structure from inventory records alone:
+per-layer expert count inferred from the leading shape dimension of expert
+projections (e.g. `(8, 6144, 32768)` → 8 experts), up / gate / down
+projection families and their quantization layout, expert-local parameter
+counts (raw, quantized, effective), and cross-layer consistency checks.
+Shape-only: no activation, no routing decision, no runtime execution.
+
+### routing analysis
+
+Identifies router / gate tensors and per-layer routing geometry
+(router-adjacent shapes, token→expert affinity structure). TBD: full
+details beyond what `docs/architecture.md` records.
+
+### stats
+
+Offline tensor-value profiling (sampling values per tensor, e.g.
+`--sample-values 65536`) to support future SAAQ experimentation. Computes
+descriptive statistics only; it does not compute SAAQ scores.
+
+### planning
+
+Grok-1 policy/planning artifacts: representative block pilot selection
+(`pilot-plan`), route-preservation gating (`route-preservation`), and
+deterministic conversion/policy planning (`quant-plan`), including the
+`grok1-coverage.json` baseline gate with profile `grok1-map-v1-clean`.
+
+### reports / exports / manifests
+
+- `reports/` — human-readable Markdown (rendered per analyzer: inventory,
+  experts, routing, stats, planning, saaq)
+- `exports/` — full JSON plus compact findings summaries
+- `manifests/` — focused machine-readable lists (e.g. conversion manifest,
+  ranked SAAQ candidate manifest)
+
+## `src/` layout
+
+```text
+src/
+  cli/        # clap command definitions, shared args, summary plumbing
+  experts/    # MoE expert geometry analysis
+  exports/    # JSON export assembly
+  inventory/  # checkpoint aggregation (+ grok1_coverage.rs baseline gate)
+  parser/     # memory-mapped pickle-grammar shard scanner
+  planning/   # pilot-plan / quant-plan / route-preservation logic
+  report/     # Markdown renderers (common, experts, inventory, planning, routing, saaq, stats)
+  routing/    # router/gate analysis
+  schema/     # normalized record types (canonical export format)
+  stats/      # tensor-value profiling + SAAQ readiness scouting
+```
+
+The crate builds both a library (`xai_dissect`, `src/lib.rs`) and the
+`xai-dissect` binary (`src/main.rs`). Tests live in `tests/` (CLI help,
+orchestration, export contracts, parser/inventory, pilot/route reports,
+report render branches) with fixtures under `tests/fixtures/` and shared
+support code under `tests/support/`.
+
+## In-repo docs
+
+- `docs/architecture.md` — pipeline layers (source of the diagram above)
+- `docs/cli-routing.md` — maintainer CLI command → pipeline map
+- `docs/export-contracts.md` — stable schema types behind the exports
+- `docs/tensor-schema.md` — tensor record format
+- `docs/output-conventions.md` — artifact naming conventions
+- `docs/grok1-architecture.md`, `docs/grok1-coverage-manifest.md` — Grok-1 specifics
+- `docs/GO_NO_GO.md` — Grok-1 quantization decision gate checklist
+- `docs/quantized-weight-internals.md` — int8 layout details
+- `docs/grok2-future-support.md` — Grok-2 checklist (not implemented)
+- `docs/non_goals.md`, `docs/ci.md`, `docs/run-examples.md`, `docs/metric-definitions.md`
+
+## Sibling repos
+
+`xai-dissect` is strictly upstream: it produces structural descriptions of a
+frozen checkpoint; downstream consumers ingest its exports.
+
+- **corinth-canal** — orchestration and hybrid-runtime glue; consumes
+  `xai-dissect` exports (e.g. "what is the shape of expert 3's
+  down-projection in layer 17"), never calls into this repo at runtime.
+- **snn-projector** — owns projector logic, including spiking/neuromorphic
+  projection; `xai-dissect` never projects, only describes tensor shapes a
+  projector would consume.
+- **SAAQ-latent** — owns SAAQ latent calibration and latent-space analysis;
+  `xai-dissect` provides upstream reconnaissance (sampled stats,
+  routing-risk flags, candidate manifests) and does not compute SAAQ scores.
+- **grok-ozempic** — compression, packing, and runtime work downstream of
+  the conversion manifest; pilot quantization happens here.
+- **XAIDissectViz.jl** — Julia visualization package (GLMakie, optional
+  CUDA.jl acceleration); consumes `xai-dissect` report bundles. Absorbing it
+  into this repo is tracked in issue #54.

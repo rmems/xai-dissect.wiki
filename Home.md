@@ -1,1 +1,24 @@
-Welcome to the xai-dissect wiki!
+# xai-dissect Wiki
+
+Static structural analysis of Grok-family open-weight checkpoints.
+
+`xai-dissect` is a read-only checkpoint dissector. It parses raw xAI shard
+files, builds a normalized tensor inventory, and emits structural reports for
+experts, routing, and future SAAQ-oriented profiling. It does not run the
+model, mutate weights, or act as an inference runtime.
+
+## Current status
+
+- **Grok-1**: supported now — full inventory, experts, routing, stats, SAAQ
+  readiness, conversion-manifest, quant-plan, pilot-plan, and
+  route-preservation.
+- **Grok-2**: public weights exist, but this CLI does not support Grok-2 yet.
+
+Only open/public weights are in scope. The repo analyzes weights you already
+have lawful access to and does not redistribute them.
+
+## Pages
+
+- [Getting Started](Getting-Started) — build, test, and run your first commands
+- [Architecture](Architecture) — pipeline layers, `src/` layout, and sibling repos
+- [Glossary](Glossary) — key terms used across the project
