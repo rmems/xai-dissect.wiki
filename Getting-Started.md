@@ -2,7 +2,9 @@
 
 ## Prerequisites
 
-- Rust **1.88+** (the MSRV pinned in `Cargo.toml`; CI uses floating stable)
+- Rust **1.88+** (the MSRV pinned in `Cargo.toml`). CI runs fmt/test/clippy on
+  floating stable plus a dedicated `msrv` job that checks the crate on the
+  declared `rust-version` floor.
 - A Grok-1 checkpoint directory you have lawful access to (e.g.
   `/path/to/grok-1/ckpt-0`) containing `tensor*` shard files
 - Current checkpoint support is centered on Grok-1 `f32` and `int8` shard
@@ -37,6 +39,17 @@ Main commands (run `xai-dissect <cmd> --help` for flags):
 | `pilot-plan` | Grok-1 representative block pilot selection artifact |
 | `route-preservation` | Grok-1 route-preservation gate report |
 | `quant-plan` | Deterministic Grok-1 conversion and policy-planning artifacts |
+
+## Common flags
+
+- `--family` — model family tag written into the export header. Defaults to
+  `grok-1`, and `grok-1` is the only accepted value: anything else is rejected
+  at argument-parse time.
+- `--prefix` (default `tensor`) and `--limit N` — shard filename filter and
+  "first N shards" cap for checkpoint scans.
+- `--fail-on-skipped-anchors` — reject the scan if any tensor-like dtype
+  anchor in a shard cannot be extracted. Without it, such anchors are recorded
+  as skipped anchors in the inventory (see [Glossary](Glossary)).
 
 ## Typical workflow
 
@@ -96,3 +109,7 @@ This repository does not contain or mirror model weights and is not a
 circumvention or scraping tool. Grok model weights remain the property of
 their respective rights holders and are not covered by this repository's
 license (Apache-2.0 OR MIT).
+
+---
+
+*Last updated: October 14, 2026 · Updated by: Wiki Keeper (Grok Bot) · Code reference: `0678ec2` (main)*

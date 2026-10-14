@@ -80,3 +80,19 @@ Key terms used across `xai-dissect`, its CLI, and its exports.
 - **Zero-copy** — the parser's memory-mapped approach: tensor bodies are
   located by offset/length and never decoded, so analysis runs without
   materializing weight data.
+
+- **Skipped anchor** — a dtype anchor in a shard's pickle stream that looked
+  like a tensor but could not be extracted. Recorded per inventory as
+  `skipped_anchors` (shard path, shard ordinal, byte offset, error) and
+  `skipped_anchor_count`; `--fail-on-skipped-anchors` makes any skip fatal.
+
+- **Model family** — the `--family` tag written into export headers. Only
+  `grok-1` is accepted today; family-specific code lives under
+  `src/families/` (Grok-1 coverage gate in `src/families/grok1/coverage.rs`).
+
+- **MSRV** — minimum supported Rust version, `rust-version = "1.88"` in
+  `Cargo.toml`, enforced by the CI `msrv` job.
+
+---
+
+*Last updated: October 14, 2026 · Updated by: Wiki Keeper (Grok Bot) · Code reference: `0678ec2` (main)*

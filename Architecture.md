@@ -56,7 +56,11 @@ for every other layer and every export.
 Aggregates parser records across a checkpoint directory into a single
 queryable table: dedups and deterministically orders shards, verifies
 `nbytes == dtype_size * prod(shape)`, builds indices by shard / role / shape
-family, and detects missing/extra shards vs. an expected count. The
+family, and detects missing/extra shards vs. an expected count. Dtype anchors the
+parser could not extract are surfaced as `skipped_anchors`
+(`SkippedAnchorInfo`: shard path, shard ordinal, byte offset, error) plus a
+`skipped_anchor_count`, both in JSON exports and in an inventory-report
+section; `--fail-on-skipped-anchors` turns any skip into a hard error. The
 inventory is the single source of truth consumed by every downstream
 analyzer.
 
@@ -79,7 +83,10 @@ details beyond what `docs/architecture.md` records.
 
 Offline tensor-value profiling (sampling values per tensor, e.g.
 `--sample-values 65536`) to support future SAAQ experimentation. Computes
-descriptive statistics only; it does not compute SAAQ scores.
+descriptive statistics only; it does not compute SAAQ scores. Shard
+memory maps are held through a bounded cache that retains at most one
+mapping at a time, so profiling a full checkpoint does not keep every shard
+mapped.
 
 ### planning
 
@@ -102,8 +109,9 @@ deterministic conversion/policy planning (`quant-plan`), including the
 src/
   cli/        # clap command definitions, shared args, summary plumbing
   experts/    # MoE expert geometry analysis
+  families/   # model-family profiles; grok1/coverage.rs = Grok-1 baseline coverage gate
   exports/    # JSON export assembly
-  inventory/  # checkpoint aggregation (+ grok1_coverage.rs baseline gate)
+  inventory/  # checkpoint aggregation
   parser/     # memory-mapped pickle-grammar shard scanner
   planning/   # pilot-plan / quant-plan / route-preservation logic
   report/     # Markdown renderers (common, experts, inventory, planning, routing, saaq, stats)
@@ -129,6 +137,8 @@ support code under `tests/support/`.
 - `docs/GO_NO_GO.md` — Grok-1 quantization decision gate checklist
 - `docs/quantized-weight-internals.md` — int8 layout details
 - `docs/grok2-future-support.md` — Grok-2 checklist (not implemented)
+- `docs/model-family-extension.md` — maintainer extension points for new families
+- `docs/codebase-map.md` — maintainer codebase map
 - `docs/non_goals.md`, `docs/ci.md`, `docs/run-examples.md`, `docs/metric-definitions.md`
 
 ## Sibling repos
@@ -150,3 +160,7 @@ frozen checkpoint; downstream consumers ingest its exports.
 - **XAIDissectViz.jl** — Julia visualization package (GLMakie, optional
   CUDA.jl acceleration); consumes `xai-dissect` report bundles. Absorbing it
   into this repo is tracked in issue #54.
+
+---
+
+*Last updated: October 14, 2026 · Updated by: Wiki Keeper (Grok Bot) · Code reference: `0678ec2` (main)*

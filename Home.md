@@ -24,3 +24,7 @@ have lawful access to and does not redistribute them.
 - [Getting Started](Getting-Started) — build, test, and run your first commands
 - [Architecture](Architecture) — pipeline layers, `src/` layout, and sibling repos
 - [Glossary](Glossary) — key terms used across the project
+
+---
+
+*Last updated: October 14, 2026 · Updated by: Wiki Keeper (Grok Bot) · Code reference: `0678ec2` (main)*
