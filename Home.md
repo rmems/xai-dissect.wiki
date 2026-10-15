@@ -1,5 +1,8 @@
 # xai-dissect Wiki
 
+![Banner](images/banner.jpg)
+
+
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/xai-dissect?branch=main)
 
 Static structural analysis of Grok-family open-weight checkpoints.
