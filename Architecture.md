@@ -32,6 +32,23 @@ broad in-process Rust API.
   [ manifests ]          -> focused machine-readable inventories
 ```
 
+Same pipeline as Mermaid (module names from `src/`):
+
+```mermaid
+flowchart TD
+    R[raw shard bytes] --> P[parser<br/>mmap + pickle-grammar scan]
+    P -->|RawTensor + SkippedAnchor| SC[schema<br/>TensorInfo, ModelInventory]
+    SC --> INV[inventory<br/>checkpoint table, skipped_anchors]
+    FAM[families/grok1<br/>coverage gate] --> INV
+    INV --> EX[experts]
+    INV --> RT[routing]
+    INV --> ST[stats<br/>bounded ShardCache]
+    INV --> PL[planning<br/>pilot-plan, route-preservation, quant-plan]
+    EX & RT & ST & PL --> REP[report → reports/ Markdown]
+    EX & RT & ST & PL --> EXP[exports → JSON + findings]
+    EXP --> MAN[manifests]
+```
+
 ### parser
 
 Memory-maps each shard, validates the `\x80\x04` PROTO 4 magic, and walks the
