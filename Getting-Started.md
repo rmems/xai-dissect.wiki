@@ -53,9 +53,11 @@ Main commands (run `xai-dissect <cmd> --help` for flags):
 
 `dissect` warns on stderr for each shard that fails to parse and keeps going
 as long as at least one selected shard parses. If every selected shard fails,
-it exits non-zero with one error naming each failed shard. A `--prefix` or
-`--limit 0` that selects no shards still succeeds (`src/main.rs`
-`run_dissect`, [#88](https://github.com/rmems/xai-dissect/pull/88), `c62b712`).
+it exits non-zero with one error naming each failed shard. A `--prefix` that
+matches no files in the directory is an error (`no shards found`), while
+`--limit 0` selects nothing and still succeeds (`src/cli/dissect.rs`
+`run_dissect`, [#88](https://github.com/rmems/xai-dissect/pull/88), moved out of
+`main.rs` in [#83](https://github.com/rmems/xai-dissect/pull/83), `959678b`).
 
 ## Typical workflow
 

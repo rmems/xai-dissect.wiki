@@ -124,7 +124,8 @@ deterministic conversion/policy planning (`quant-plan`), including the
 
 ```text
 src/
-  cli/        # clap command definitions, shared args, summary plumbing
+  cli/        # clap types + dispatch (command.rs, dispatch.rs), dissect handler (dissect.rs),
+              # shared args and run_* handlers (mod.rs), console summaries (summary.rs)
   experts/    # MoE expert geometry analysis
   families/   # model-family profiles; grok1/coverage.rs = Grok-1 baseline coverage gate
   exports/    # JSON export assembly
@@ -138,7 +139,12 @@ src/
 ```
 
 The crate builds both a library (`xai_dissect`, `src/lib.rs`) and the
-`xai-dissect` binary (`src/main.rs`). Tests live in `tests/` (CLI help,
+`xai-dissect` binary. Since [#83](https://github.com/rmems/xai-dissect/pull/83)
+(RM-156, `959678b`) `src/main.rs` is a thin entry point (about 90 lines): it sets
+up observability, parses `cli::Cli`, and calls `Command::run()`. The clap
+`Cli`/`Command` types and subcommand dispatch live in `src/cli/command.rs` and
+`src/cli/dispatch.rs`, and the `dissect` handler in `src/cli/dissect.rs`. The
+refactor did not change any of the nine subcommands, flags, or help text. Tests live in `tests/` (CLI help,
 orchestration, export contracts, parser/inventory, pilot/route reports,
 report render branches) with fixtures under `tests/fixtures/` and shared
 support code under `tests/support/`.
