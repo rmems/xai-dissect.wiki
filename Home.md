@@ -1,6 +1,8 @@
 # xai-dissect Wiki
 
-![Banner](images/banner.jpg)
+![An exploded view of expert tensor layers with a magnifying lens isolating one organized inventory section](assets/wiki-cover.png)
+
+*Wiki cover illustration by Codex (OpenAI).*
 
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/xai-dissect?branch=main)
 
