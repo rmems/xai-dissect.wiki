@@ -186,4 +186,8 @@ frozen checkpoint; downstream consumers ingest its exports.
 
 ---
 
-*Last updated: October 14, 2026 · Updated by: Wiki Keeper (Grok Bot) · Code reference: `0678ec2` (main)*
+## Inventory warnings and evidence limits
+
+`inventory-findings.json` now emits a `skipped_parser_anchors` warning when the parser skips anchors. Retain the full inventory along with the findings summary when auditing checkpoints: the inventory records the affected evidence, while its companion summary surfaces the warning. Structural analysis and report generation remain distinct from runtime route-preservation measurements.
+
+[src/exports/mod.rs](https://github.com/rmems/xai-dissect/blob/9ec0de193f40c69712440dcc63e9fb9aac184ae8/src/exports/mod.rs) | [src/schema/mod.rs](https://github.com/rmems/xai-dissect/blob/9ec0de193f40c69712440dcc63e9fb9aac184ae8/src/schema/mod.rs) | [docs/research/audits/RM-1410-reporting-evidence-chain-audit.md](https://github.com/rmems/xai-dissect/blob/9ec0de193f40c69712440dcc63e9fb9aac184ae8/docs/research/audits/RM-1410-reporting-evidence-chain-audit.md)

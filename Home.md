@@ -2,7 +2,6 @@
 
 ![Banner](images/banner.jpg)
 
-
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/xai-dissect?branch=main)
 
 Static structural analysis of Grok-family open-weight checkpoints.
@@ -30,4 +29,10 @@ have lawful access to and does not redistribute them.
 
 ---
 
-*Last updated: October 26, 2026 · Updated by: Wiki Keeper (Grok Bot) · Code reference: `959678b` (main)*
+## Latest documentation refresh
+
+- [Inventory warnings and evidence limits](Architecture#inventory-warnings-and-evidence-limits)
+- [Devin DeepWiki](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/xai-dissect?branch=main)
+- [Repository revision reviewed](https://github.com/rmems/xai-dissect/tree/9ec0de193f40c69712440dcc63e9fb9aac184ae8)
+
+*Wiki updates by Codex (OpenAI).*
